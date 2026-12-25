@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const categories = [
+  { icon: '▣', name: 'Smartfony', desc: 'Telefony, które warto znać', count: 'RANKINGI I PORADNIKI', href: '/kategorie/smartfony' },
+  { icon: '▤', name: 'Telewizory', desc: 'Obraz, dźwięk i technologie', count: 'RANKINGI I PORADNIKI', href: '/kategorie/telewizory' },
+  { icon: '⌘', name: 'Gaming', desc: 'Sprzęt dla graczy', count: 'RANKINGI I PORADNIKI', href: '/kategorie/gaming' },
+  { icon: '⌂', name: 'AGD', desc: 'Technologia w Twoim domu', count: 'RANKINGI I PORADNIKI', href: '/kategorie/agd' },
+  { icon: '♫', name: 'Audio', desc: 'Słuchawki i głośniki', count: 'RANKINGI I PORADNIKI', href: '/kategorie/audio' },
+  { icon: '⌚', name: 'Smart home', desc: 'Inteligentny dom na co dzień', count: 'RANKINGI I PORADNIKI', href: '/kategorie/smart-home' }
+];
+---
+<BaseLayout>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span> DOBRY WYBÓR ZACZYNA SIĘ TUTAJ</div>
+      <h1>Technologia.<br /><span>Bez zgadywania.</span></h1>
+      <p class="hero-lead">Rankingi, porównania i praktyczne wskazówki, dzięki którym łatwiej wybierzesz sprzęt dopasowany do siebie.</p>
+      <div class="hero-actions"><a class="button button-primary" href="#rankingi">Zobacz rankingi <span>→</span></a><a class="text-link" href="#jak-wybieramy">Jak tworzymy zestawienia? <span>↗</span></a></div>
+      <div class="hero-proof"><span class="proof-icon">✓</span> Konkretne kryteria. Czytelne porównania. Świadome zakupy.</div>
+    </div>
+    <div class="hero-art" aria-label="Abstrakcyjna grafika technologiczna">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+      <div class="hero-chip chip-top">TECH / 2026</div><div class="hero-core"><span>E</span><small>RANK</small></div>
+      <div class="hero-chip chip-bottom"><span class="chip-dot"></span> WYBIERZ LEPIEJ</div>
+      <div class="hero-glow"></div>
+    </div>
+  </section>
+
+  <section class="ticker"><div class="ticker-inner"><span>RANKINGI</span><i>✳</i><span>PORÓWNANIA</span><i>✳</i><span>PORADNIKI</span><i>✳</i><span>ŚWIADOME ZAKUPY</span><i>✳</i><span>RANKINGI</span></div></section>
+
+  <section class="section wrap" id="rankingi">
+    <div class="section-heading"><div><div class="eyebrow">NA DOBRY POCZĄTEK</div><h2>Wybierz swoją <span>kategorię.</span></h2></div><p>Przeglądaj tematy, porównuj możliwości i znajdź sprzęt, który naprawdę odpowiada Twoim potrzebom.</p></div>
+    <div class="category-grid" id="kategorie">
+      {categories.map((category, i) => <a class={`category-card category-${i + 1}`} href={category.href}><div class="category-top"><span class="category-icon">{category.icon}</span><span class="card-arrow">↗</span></div><div><div class="category-count">{category.count}</div><h3>{category.name}</h3><p>{category.desc}</p></div></a>)}
+    </div>
+  </section>
+
+  <section class="feature-band" id="jak-wybieramy"><div class="wrap feature-inner"><div><div class="eyebrow eyebrow-light">NASZA ZASADA</div><h2>Nie polecamy<br /><span>wszystkiego.</span></h2></div><div class="feature-copy"><p>Dobry ranking powinien pomagać podjąć decyzję, a nie tylko prezentować listę produktów. Dlatego będziemy opisywać, dla kogo dany sprzęt ma sens, na co zwrócić uwagę i gdzie sprawdzić aktualną ofertę.</p><a class="button button-outline" href="/metodologia">Poznaj nasze podejście <span>→</span></a></div></div></section>
+
+  <section class="section wrap start-section"><div class="start-card"><div class="start-symbol">ER<span>+</span></div><div><div class="eyebrow">ELECTRORANK W PRAKTYCE</div><h2>Najpierw potrzeby.<br /><span>Potem najlepszy wybór.</span></h2><p>Pracujemy nad pierwszymi rankingami. Już wkrótce znajdziesz tu konkretne zestawienia, kryteria oceny i polecane modele.</p></div><a class="button button-primary" href="mailto:kontakt@electrorank.pl">Napisz do nas <span>→</span></a></div></section>
+  <div class="disclosure wrap">Informacja: ElectroRank może zawierać linki afiliacyjne. Jeśli przejdziesz do sklepu przez taki link i dokonasz zakupu, możemy otrzymać prowizję. Nie wpływa to na cenę zakupu. Szczegóły i zasady oznaczania rekomendacji będą opisane przy publikowanych zestawieniach.</div>
+</BaseLayout>
