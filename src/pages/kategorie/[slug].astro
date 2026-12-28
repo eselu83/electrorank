@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const categories = {
+  'smartfony-tablety': { name: 'Smartfony i tablety', intro: 'Rankingi telefonów i tabletów, porównania modeli oraz praktyczne wskazówki przed zakupem.' },
+  'telewizory-projektory': { name: 'Telewizory i projektory', intro: 'Porównania telewizorów OLED, QLED i Mini LED, projektorów oraz sprzętu do kina domowego.' },
+  'komputery-laptopy': { name: 'Komputery i laptopy', intro: 'Rankingi laptopów, komputerów stacjonarnych, monitorów i akcesoriów do pracy.' },
+  gaming: { name: 'Gaming', intro: 'Sprzęt dla graczy: konsole, monitory, słuchawki, klawiatury, myszy i fotele gamingowe.' },
+  'duze-agd': { name: 'Duże AGD', intro: 'Pralki, suszarki, lodówki, zamrażarki, zmywarki, piekarniki i płyty grzewcze.' },
+  'male-agd': { name: 'Małe AGD', intro: 'Ekspresy do kawy, air fryery, odkurzacze, roboty sprzątające i urządzenia kuchenne.' },
+  audio: { name: 'Audio', intro: 'Słuchawki, głośniki Bluetooth, soundbary i sprzęt audio do domu oraz w podróży.' },
+  'foto-wideo': { name: 'Foto i wideo', intro: 'Aparaty, obiektywy, drony, kamery sportowe i akcesoria do nagrywania.' },
+  'smart-home-siec': { name: 'Smart home i sieć', intro: 'Routery, systemy Wi-Fi Mesh, monitoring, inteligentne oświetlenie i czujniki.' }
+};
+export function getStaticPaths() {
+  return [
+    'smartfony-tablety',
+    'telewizory-projektory',
+    'komputery-laptopy',
+    'gaming',
+    'duze-agd',
+    'male-agd',
+    'audio',
+    'foto-wideo',
+    'smart-home-siec'
+  ].map((slug) => ({ params: { slug } }));
+}const { slug } = Astro.params;
+const category = categories[slug];
+if (!category) return Astro.redirect('/');
+---
+<BaseLayout title={`${category.name} – rankingi i poradniki | ElectroRank`} description={category.intro}>
+  <section class="wrap" style="padding-block:90px 110px;min-height:60vh">
+    <div class="eyebrow"><a href="/">ELECTRORANK</a> / KATEGORIE</div>
+    <h1 style="font-size:clamp(42px,6vw,68px);margin-top:24px">{category.name}<br /><span>rankingi i poradniki.</span></h1>
+    <p style="max-width:650px;color:#aab9cc;font-size:17px;line-height:1.8">{category.intro}</p>
+    <div style="margin-top:48px;padding:28px;border:1px solid rgba(180,207,238,.13);border-radius:13px;background:#101d30;max-width:720px">
+      <div class="eyebrow">PRACUJEMY NAD TĄ SEKCJĄ</div>
+      <h2 style="font-size:27px;margin:14px 0 8px">Pierwsze zestawienia już w przygotowaniu.</h2>
+      <p style="color:#9aabc1;font-size:13px;line-height:1.8;margin:0">Nie chcemy publikować przypadkowych list produktów. Przygotujemy rankingi z jasno opisanymi kryteriami, datą aktualizacji i informacją, dla kogo dany model będzie dobrym wyborem.</p>
+    </div>
+    <p style="margin-top:30px"><a class="text-link" href="/">← Wróć na stronę główną</a></p>
+  </section>
+</BaseLayout>

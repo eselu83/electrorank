@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const categories = [
+  { icon: '▣', name: 'Smartfony i tablety', desc: 'Telefony, tablety i urządzenia mobilne', count: 'RANKINGI I PORADNIKI', href: '/kategorie/smartfony-tablety' },
+  { icon: '▤', name: 'Telewizory i projektory', desc: 'OLED, QLED, Mini LED i kino domowe', count: 'RANKINGI I PORADNIKI', href: '/kategorie/telewizory-projektory' },
+  { icon: '⌘', name: 'Komputery i laptopy', desc: 'Laptopy, komputery i monitory', count: 'RANKINGI I PORADNIKI', href: '/kategorie/komputery-laptopy' },
+  { icon: '⌨', name: 'Gaming', desc: 'Konsole, akcesoria i sprzęt dla graczy', count: 'RANKINGI I PORADNIKI', href: '/kategorie/gaming' },
+  { icon: '⌂', name: 'Duże AGD', desc: 'Pralki, lodówki, zmywarki i piekarniki', count: 'RANKINGI I PORADNIKI', href: '/kategorie/duze-agd' },
+  { icon: '♨', name: 'Małe AGD', desc: 'Ekspresy, air fryery i odkurzacze', count: 'RANKINGI I PORADNIKI', href: '/kategorie/male-agd' },
+  { icon: '♫', name: 'Audio', desc: 'Słuchawki, głośniki i sprzęt audio', count: 'RANKINGI I PORADNIKI', href: '/kategorie/audio' },
+  { icon: '◎', name: 'Foto i wideo', desc: 'Aparaty, obiektywy, drony i kamery', count: 'RANKINGI I PORADNIKI', href: '/kategorie/foto-wideo' },
+  { icon: '⌁', name: 'Smart home i sieć', desc: 'Routery, monitoring i inteligentny dom', count: 'RANKINGI I PORADNIKI', href: '/kategorie/smart-home-siec' }
+];
+---
+<BaseLayout>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span> DOBRY WYBÓR ZACZYNA SIĘ TUTAJ</div>
+      <h1>Technologia.<br /><span>Bez zgadywania.</span></h1>
+      <p class="hero-lead">Rankingi elektroniki i AGD, porównania oraz praktyczne wskazówki, dzięki którym łatwiej wybierzesz sprzęt dopasowany do siebie.</p>
+      <div class="hero-actions"><a class="button button-primary" href="#rankingi">Zobacz rankingi <span>→</span></a><a class="text-link" href="#jak-wybieramy">Jak tworzymy zestawienia? <span>↗</span></a></div>
+      <div class="hero-proof"><span class="proof-icon">✓</span> Konkretne kryteria. Czytelne porównania. Świadome zakupy.</div>
+    </div>
+    <div class="hero-art" aria-label="Abstrakcyjna grafika technologiczna">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+      <div class="hero-core">
+  <img
+    class="hero-logo"
+    src="/images/electrorank-er-light.png"
+    alt="Logo ElectroRank ER"
+  />
+</div>
+      <div class="hero-chip chip-bottom"><span class="chip-dot"></span> WYBIERZ LEPIEJ</div>
+      <div class="hero-glow"></div>
+    </div>
+  </section>
+
+  <section class="ticker"><div class="ticker-inner"><span>RANKINGI</span><i>✳</i><span>PORÓWNANIA</span><i>✳</i><span>PORADNIKI</span><i>✳</i><span>ŚWIADOME ZAKUPY</span><i>✳</i><span>RANKINGI</span></div></section>
+
+  <section class="section wrap" id="rankingi">
+    <div class="section-heading"><div><div class="eyebrow">WYBIERZ OBSZAR</div><h2>Elektronika i AGD.<br /><span>Dziewięć kategorii.</span></h2></div><p>Skupiamy się na sprzęcie, który warto porównać przed zakupem. Wybierz kategorię i znajdź rankingi, zestawienia oraz praktyczne poradniki.</p></div>
+    <div class="category-grid" id="kategorie">
+      {categories.map((category, i) => <a class={`category-card category-${i + 1}`} href={category.href}><div class="category-top"><span class="category-icon">{category.icon}</span><span class="card-arrow">↗</span></div><div><div class="category-count">{category.count}</div><h3>{category.name}</h3><p>{category.desc}</p></div></a>)}
+    </div>
+  </section>
+
+  <section class="feature-band" id="jak-wybieramy"><div class="wrap feature-inner"><div><div class="eyebrow eyebrow-light">NASZA ZASADA</div><h2>Nie polecamy<br /><span>wszystkiego.</span></h2></div><div class="feature-copy"><p>Dobry ranking powinien pomagać podjąć decyzję, a nie tylko prezentować listę produktów. Dlatego będziemy opisywać, dla kogo dany sprzęt ma sens, na co zwrócić uwagę i gdzie sprawdzić aktualną ofertę.</p><a class="button button-outline" href="/metodologia">Poznaj nasze podejście <span>→</span></a></div></div></section>
+
+  <section class="section wrap start-section"><div class="start-card"><div class="start-symbol">ER<span>+</span></div><div><div class="eyebrow">ELECTRORANK W PRAKTYCE</div><h2>Najpierw potrzeby.<br /><span>Potem najlepszy wybór.</span></h2><p>Przygotowujemy rankingi elektroniki i AGD oparte na konkretnych kryteriach, zrozumiałych porównaniach i aktualnych ofertach.</p></div><a class="button button-primary" href="mailto:kontakt@electrorank.pl">Napisz do nas <span>→</span></a></div></section>
+  <div class="disclosure wrap">Informacja: ElectroRank może zawierać linki afiliacyjne. Jeśli przejdziesz do sklepu przez taki link i dokonasz zakupu, możemy otrzymać prowizję. Nie wpływa to na cenę zakupu. Szczegóły i zasady oznaczania rekomendacji będą opisane przy publikowanych zestawieniach.</div>
+</BaseLayout>
