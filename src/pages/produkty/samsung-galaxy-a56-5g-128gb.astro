@@ -1,0 +1,386 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const API_BASE = 'https://electrorank-api.eselu83.workers.dev';
+const PRODUCT_SLUG = 'samsung-galaxy-a56-5g-128gb';
+
+let productData = null;
+let loadError = '';
+
+try {
+  const response = await fetch(`${API_BASE}/api/products/${PRODUCT_SLUG}`);
+
+  if (!response.ok) {
+    throw new Error(`API zwróciło status ${response.status}`);
+  }
+
+  productData = await response.json();
+
+  if (!productData?.product) {
+    throw new Error('API nie zwróciło danych produktu.');
+  }
+} catch (error) {
+  loadError = error instanceof Error ? error.message : 'Nie udało się pobrać danych produktu.';
+}
+
+const product = productData?.product;
+const specs = productData?.specs ?? [];
+const offers = productData?.offers ?? [];
+
+const images = (productData?.images ?? [])
+  .filter((image) => typeof image.image_url === 'string' && /^https?:\/\//i.test(image.image_url))
+  .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
+
+if (product?.image_url && /^https?:\/\//i.test(product.image_url) && !images.some((image) => image.image_url === product.image_url)) {
+  images.unshift({
+    image_url: product.image_url,
+    alt_text: `${product.brand ?? 'Produkt'} ${product.model_name} – zdjęcie produktu`,
+    is_primary: 1,
+    sort_order: 0,
+  });
+}
+
+function getSpecValue(spec) {
+  if (spec.data_type === 'boolean') {
+    return Number(spec.value_boolean) === 1 ? 'Tak' : 'Nie';
+  }
+
+  if (spec.value_text !== null && spec.value_text !== undefined && spec.value_text !== '') {
+    return spec.value_text;
+  }
+
+  if (spec.value_number !== null && spec.value_number !== undefined) {
+    const number = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(spec.value_number);
+    return spec.unit ? `${number} ${spec.unit}` : number;
+  }
+
+  return 'Brak danych';
+}
+
+const pageTitle = product
+  ? `${product.brand} ${product.model_name} ${product.variant_name} – specyfikacja | ElectroRank`
+  : 'Produkt niedostępny | ElectroRank';
+
+const pageDescription = product
+  ? `Sprawdź specyfikację, zdjęcia i dostępne oferty produktu ${product.brand} ${product.model_name} ${product.variant_name}.`
+  : 'Nie udało się pobrać danych produktu z ElectroRank.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <div class="product-page">
+    <div class="product-wrap">
+      <nav class="breadcrumbs" aria-label="Okruszki nawigacyjne">
+        <a href="/">Strona główna</a>
+        <span aria-hidden="true">/</span>
+        <a href="/kategorie/smartfony-tablety">Smartfony i tablety</a>
+        <span aria-hidden="true">/</span>
+        <span>{product ? `${product.brand} ${product.model_name}` : 'Produkt'}</span>
+      </nav>
+
+      {loadError || !product ? (
+        <section class="state-card" aria-live="polite">
+          <span class="state-icon">!</span>
+          <h1>Nie udało się załadować produktu</h1>
+          <p>Spróbuj odświeżyć stronę za chwilę. Dane karty są pobierane bezpośrednio z API ElectroRank.</p>
+          {loadError && <small class="error-detail">{loadError}</small>}
+          <a class="button button-primary" href="/">Wróć na stronę główną <span>→</span></a>
+        </section>
+      ) : (
+        <>
+          <header class="product-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> KARTA PRODUKTU</div>
+              <h1>{product.brand} {product.model_name}</h1>
+              <p class="product-subtitle">{product.variant_name} {product.release_year ? `· premiera ${product.release_year}` : ''}</p>
+            </div>
+            <div class="product-category">{product.category}</div>
+          </header>
+
+          <section class="product-overview">
+            <div class="gallery-card">
+              {images.length > 0 ? (
+                <>
+                  <div class="main-image-wrap">
+                    <img
+                      id="product-main-image"
+                      class="main-product-image"
+                      src={images[0].image_url}
+                      alt={images[0].alt_text || `${product.brand} ${product.model_name}`}
+                      fetchpriority="high"
+                    />
+                  </div>
+                  {images.length > 1 && (
+                    <div class="thumbnail-list" aria-label="Galeria zdjęć produktu">
+                      {images.map((image, index) => (
+                        <button
+                          class:list={['thumbnail-button', index === 0 && 'is-active']}
+                          type="button"
+                          data-gallery-thumb
+                          data-image-url={image.image_url}
+                          data-image-alt={image.alt_text || `${product.brand} ${product.model_name} – zdjęcie ${index + 1}`}
+                          aria-label={`Pokaż zdjęcie ${index + 1}`}
+                          aria-pressed={index === 0 ? 'true' : 'false'}
+                        >
+                          <img src={image.image_url} alt="" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div class="image-placeholder">
+                  <span>ER</span>
+                  <p>Zdjęcie produktu wkrótce</p>
+                </div>
+              )}
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-topline">
+                <span class="summary-label">PODSTAWOWE INFORMACJE</span>
+                <span class="availability"><i></i> W katalogu ElectroRank</span>
+              </div>
+              <h2>{product.brand} {product.model_name}</h2>
+              <p class="summary-variant">Wariant: <strong>{product.variant_name}</strong></p>
+              {product.description && <p class="product-description">{product.description}</p>}
+
+              <div class="quick-specs">
+                {specs.filter((spec) => ['screen_size', 'screen_technology', 'refresh_rate', 'battery', 'ram', 'storage'].includes(spec.spec_key)).slice(0, 6).map((spec) => (
+                  <div class="quick-spec">
+                    <span>{spec.label}</span>
+                    <strong>{getSpecValue(spec)}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div class="offer-preview">
+                <div>
+                  <span class="summary-label">CENA I DOSTĘPNOŚĆ</span>
+                  <strong class="no-price">Brak aktualnych ofert</strong>
+                  <p>Oferty sklepów pojawią się po dodaniu ich do katalogu.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {product.description && (
+            <section class="content-section description-section">
+              <div class="section-kicker">POZNAJ URZĄDZENIE</div>
+              <h2>O produkcie</h2>
+              <p>{product.description}</p>
+            </section>
+          )}
+
+          <section class="content-section specs-section">
+            <div class="section-heading">
+              <div>
+                <div class="section-kicker">DANE TECHNICZNE</div>
+                <h2>Specyfikacja techniczna</h2>
+              </div>
+              <span class="spec-count">{specs.length} {specs.length === 1 ? 'parametr' : 'parametrów'}</span>
+            </div>
+
+            {specs.length > 0 ? (
+              <div class="spec-table">
+                {specs.map((spec) => (
+                  <div class="spec-row">
+                    <span class="spec-label">{spec.label}</span>
+                    <strong class="spec-value">{getSpecValue(spec)}</strong>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="empty-state">Specyfikacja tego produktu nie została jeszcze uzupełniona.</div>
+            )}
+          </section>
+
+          <section class="content-section offers-section">
+            <div class="section-kicker">GDZIE KUPIĆ?</div>
+            <h2>Oferty sklepów</h2>
+            {offers.length > 0 ? (
+              <div class="empty-state">Dostępne oferty zostaną wyświetlone tutaj.</div>
+            ) : (
+              <div class="empty-state">
+                <strong>Nie mamy jeszcze ofert tego modelu.</strong>
+                <span>Pracujemy nad uzupełnieniem cen i dostępności w sklepach.</span>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const mainImage = document.querySelector<HTMLImageElement>('#product-main-image');
+  const thumbnails = document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]');
+
+  thumbnails.forEach((thumbnail) => {
+    thumbnail.addEventListener('click', () => {
+      if (!mainImage) return;
+
+      const imageUrl = thumbnail.dataset.imageUrl;
+      if (!imageUrl) return;
+
+      mainImage.src = imageUrl;
+      mainImage.alt = thumbnail.dataset.imageAlt || 'Zdjęcie produktu';
+
+      thumbnails.forEach((item) => {
+        item.classList.remove('is-active');
+        item.setAttribute('aria-pressed', 'false');
+      });
+
+      thumbnail.classList.add('is-active');
+      thumbnail.setAttribute('aria-pressed', 'true');
+    });
+  });
+</script>
+
+<style>
+  .product-page {
+    --product-blue: #087fe5;
+    --product-navy: #102947;
+    --product-muted: #60738a;
+    --product-line: #dce5ef;
+    min-height: 70vh;
+    padding: 28px 0 90px;
+    background: #f3f6fa;
+    color: #172b45;
+  }
+
+  .product-wrap {
+    width: min(1160px, calc(100% - 48px));
+    margin: 0 auto;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 34px;
+    color: #78899e;
+    font-size: 12px;
+  }
+
+  .breadcrumbs a:hover { color: var(--product-blue); }
+  .breadcrumbs span:last-child { color: #344b65; font-weight: 600; }
+
+  .product-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .eyebrow, .section-kicker {
+    color: #056fc9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.9px;
+  }
+
+  .eyebrow { display: flex; align-items: center; gap: 9px; }
+  .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #087fe5; box-shadow: 0 0 0 4px #087fe51a; }
+
+  .product-heading h1 {
+    margin: 12px 0 7px;
+    color: var(--product-navy);
+    font: 700 clamp(32px, 4vw, 48px)/1.08 'Space Grotesk', sans-serif;
+    letter-spacing: -1.8px;
+  }
+
+  .product-subtitle { margin: 0; color: #60738a; font-size: 15px; }
+  .product-category { padding: 9px 13px; border: 1px solid #cbdced; border-radius: 999px; background: #fff; color: #45617e; font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+  .product-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .gallery-card, .summary-card, .content-section, .state-card {
+    border: 1px solid var(--product-line);
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 7px 24px rgba(20,45,80,.045);
+  }
+
+  .gallery-card { min-width: 0; padding: 22px; display: flex; flex-direction: column; }
+  .main-image-wrap { min-height: 390px; flex: 1; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: linear-gradient(145deg, #f8fbff, #edf4fb); }
+  .main-product-image { display: block; width: 100%; height: 390px; object-fit: contain; }
+  .thumbnail-list { display: flex; gap: 10px; padding-top: 16px; }
+  .thumbnail-button { width: 76px; height: 76px; padding: 5px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fbff; cursor: pointer; transition: border-color .18s, box-shadow .18s; }
+  .thumbnail-button img { width: 100%; height: 100%; object-fit: contain; }
+  .thumbnail-button:hover, .thumbnail-button.is-active { border-color: #087fe5; box-shadow: 0 0 0 3px #087fe51a; }
+
+  .image-placeholder { min-height: 390px; display: grid; align-content: center; justify-items: center; color: #8294a8; background: #f8fbff; border-radius: 12px; }
+  .image-placeholder span { color: #087fe5; font: 700 54px 'Space Grotesk', sans-serif; }
+  .image-placeholder p { margin: 10px 0 0; font-size: 13px; }
+
+  .summary-card { padding: 28px; }
+  .summary-topline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+  .summary-label { color: #8292a5; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+  .availability { color: #55718c; font-size: 10px; font-weight: 600; }
+  .availability i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #18a66a; }
+  .summary-card h2 { margin: 24px 0 6px; color: var(--product-navy); font: 700 27px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.8px; }
+  .summary-variant { margin: 0; color: #64778d; font-size: 13px; }
+  .summary-variant strong { color: #263f5b; }
+  .product-description { margin: 18px 0 0; color: #5b6f86; font-size: 13px; line-height: 1.75; }
+
+  .quick-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 23px; }
+  .quick-spec { min-width: 0; padding: 12px; border: 1px solid #e5edf5; border-radius: 10px; background: #f8fbff; }
+  .quick-spec span { display: block; margin-bottom: 6px; color: #75879c; font-size: 10px; }
+  .quick-spec strong { display: block; overflow-wrap: anywhere; color: #173653; font-size: 13px; }
+
+  .offer-preview { margin-top: 22px; padding: 17px; border: 1px solid #d8e8f7; border-radius: 12px; background: linear-gradient(120deg, #f1f8ff, #f8fbff); }
+  .no-price { display: block; margin-top: 8px; color: #344b65; font: 600 16px 'Space Grotesk', sans-serif; }
+  .offer-preview p { margin: 6px 0 0; color: #73869b; font-size: 11px; line-height: 1.6; }
+
+  .content-section { margin-top: 24px; padding: 30px; }
+  .content-section h2 { margin: 9px 0 20px; color: var(--product-navy); font: 700 27px 'Space Grotesk', sans-serif; letter-spacing: -.7px; }
+  .description-section p { max-width: 820px; margin: 0; color: #52677f; font-size: 14px; line-height: 1.8; }
+  .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 20px; }
+  .section-heading h2 { margin-bottom: 0; }
+  .spec-count { padding: 7px 11px; border-radius: 999px; background: #eaf4ff; color: #1765aa; font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+  .spec-table { border-top: 1px solid #e6edf4; }
+  .spec-row { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 1.2fr); gap: 20px; padding: 15px 4px; border-bottom: 1px solid #e6edf4; }
+  .spec-label { color: #64778d; font-size: 13px; }
+  .spec-value { color: #1c3855; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+
+  .empty-state { display: flex; flex-direction: column; gap: 7px; padding: 22px; border: 1px dashed #cbd9e8; border-radius: 12px; background: #f8fbff; color: #60738a; font-size: 13px; line-height: 1.6; }
+  .empty-state strong { color: #29445f; }
+  .offers-section h2 { margin-bottom: 18px; }
+
+  .state-card { max-width: 650px; margin: 70px auto; padding: 44px; text-align: center; }
+  .state-icon { display: grid; place-items: center; width: 42px; height: 42px; margin: 0 auto 18px; border-radius: 50%; background: #fff4e5; color: #a45b00; font-weight: 800; }
+  .state-card h1 { margin: 0 0 12px; color: var(--product-navy); font: 700 28px 'Space Grotesk', sans-serif; }
+  .state-card p { color: #60738a; font-size: 13px; line-height: 1.7; }
+  .error-detail { display: block; margin: 12px 0 20px; color: #8795a6; }
+  .button { display: inline-flex; align-items: center; gap: 16px; margin-top: 8px; padding: 13px 17px; border-radius: 8px; font-size: 12px; font-weight: 800; text-decoration: none; }
+  .button-primary { background: linear-gradient(110deg, #087fe5, #1765cf); color: #fff; box-shadow: 0 8px 24px #087fe526; }
+
+  @media (max-width: 850px) {
+    .product-overview { grid-template-columns: 1fr; }
+    .main-image-wrap, .main-product-image { min-height: 320px; height: 320px; }
+    .product-heading { align-items: start; flex-direction: column; gap: 14px; }
+  }
+
+  @media (max-width: 560px) {
+    .product-page { padding-top: 20px; }
+    .product-wrap { width: calc(100% - 32px); }
+    .breadcrumbs { gap: 7px; margin-bottom: 25px; font-size: 10px; }
+    .product-heading h1 { font-size: 34px; }
+    .gallery-card, .summary-card, .content-section { padding: 18px; border-radius: 13px; }
+    .main-image-wrap, .main-product-image { min-height: 270px; height: 270px; }
+    .quick-specs { gap: 7px; }
+    .quick-spec { padding: 10px; }
+    .content-section h2 { font-size: 23px; }
+    .spec-row { grid-template-columns: 1fr; gap: 6px; padding: 12px 3px; }
+    .state-card { margin: 35px auto; padding: 28px 20px; }
+  }
+</style>

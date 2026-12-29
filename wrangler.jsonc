@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "electrorank-api",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "electrorank-db",
+      "database_id": "f13862f8-a485-4bde-9258-7463d32685e6"
+    }
+  ]
+}
